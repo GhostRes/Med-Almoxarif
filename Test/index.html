@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#16a34a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Minhas Finanças</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#f5f8f6; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+  --verde:#16a34a; --verde-claro:#dcfce7; --vermelho:#dc2626; --vermelho-claro:#fee2e2;
+  --azul:#2563eb; --azul-claro:#dbeafe;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;position:relative}
+header{background:var(--verde);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 70px;border-radius:0 0 28px 28px}
+.mes{display:flex;align-items:center;justify-content:space-between}
+.mes button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+.mes h1{margin:0;font-size:18px;font-weight:600}
+main{flex:1;padding:0 16px 110px;margin-top:-54px}
+.saldo{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+.saldo small{color:var(--muted)}
+.saldo .valor{font-size:32px;font-weight:700;margin:2px 0 14px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{border-radius:12px;padding:10px 12px}
+.chip.in{background:var(--verde-claro)} .chip.out{background:var(--vermelho-claro)}
+.chip small{display:block;color:var(--muted);font-size:12px}
+.chip b{font-size:17px}
+.chip.in b{color:#15803d}.chip.out b{color:#b91c1c}
+.pos{color:#15803d}.neg{color:#b91c1c}
+h2{font-size:16px;margin:22px 4px 10px}
+.lista{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.item:last-child{border-bottom:0}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t span{font-size:13px;color:var(--muted)}
+.item .v{font-weight:700;white-space:nowrap;text-align:right}
+.item .v small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.vazio{padding:30px 16px;text-align:center;color:var(--muted)}
+.dia{font-size:13px;color:var(--muted);margin:16px 6px 6px;font-weight:600}
+.filtros{display:flex;gap:8px;margin:6px 0 4px;overflow-x:auto;padding-bottom:4px}
+.filtros button{padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);white-space:nowrap;font-size:14px}
+.filtros button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+.busca{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;margin:8px 0}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#fff;
+  border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 70px 1fr 1fr;
+  padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px 0}
+nav button span{font-size:21px}
+nav button.on{color:var(--verde);font-weight:600}
+nav .mais{position:relative}
+nav .mais button{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;
+  background:var(--verde);color:#fff;font-size:32px;box-shadow:0 6px 16px rgba(22,163,74,.45);display:grid;place-items:center;padding:0}
+.barra{margin:8px 0}
+.barra .l{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}
+.barra .b{height:10px;background:#eef2ef;border-radius:99px;overflow:hidden}
+.barra .b i{display:block;height:100%;border-radius:99px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#eef2ef;border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{padding:10px;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg button.on.out{background:var(--vermelho);color:#fff}
+.seg button.on.in{background:var(--verde);color:#fff}
+/* folha de lançamento */
+.fundo{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;display:none}
+.fundo.on{display:block}
+.folha{position:fixed;left:50%;bottom:0;transform:translate(-50%,100%);width:100%;max-width:520px;background:#fff;
+  border-radius:24px 24px 0 0;z-index:11;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);
+  transition:transform .25s;max-height:92vh;overflow:auto}
+.folha.on{transform:translate(-50%,0)}
+.folha h3{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+.campo{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.campo:focus{outline:2px solid var(--verde);border-color:transparent}
+.grande{font-size:28px;font-weight:700}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cats button{padding:10px 2px;border-radius:12px;border:1px solid var(--line);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cats button span{font-size:22px}
+.cats button.on{border-color:var(--verde);background:var(--verde-claro);font-weight:600}
+.linha{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.sw{width:50px;height:30px;border-radius:99px;background:#d1d5db;position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--verde)} .sw.on::after{left:23px}
+.acoes{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;padding:14px;border-radius:12px;font-weight:700;background:var(--verde);color:#fff}
+.btn.sec{background:#eef2ef;color:var(--ink)}
+.btn.perigo{background:var(--vermelho-claro);color:var(--vermelho)}
+.mini{display:flex;gap:10px}
+.mini .campo{flex:1}
+.opcao{width:100%;display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);text-align:left}
+.opcao:last-child{border:0}
+.opcao span{font-size:22px}
+.opcao small{display:block;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;
+  border-radius:99px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1}
+.svgbarras{width:100%;height:auto}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="mes">
+      <button id="prev" aria-label="Mês anterior">‹</button>
+      <h1 id="mesTitulo"></h1>
+      <button id="next" aria-label="Próximo mês">›</button>
+    </div>
+  </header>
+  <main id="tela"></main>
+  <nav>
+    <button data-tab="inicio"><span>🏠</span>Início</button>
+    <button data-tab="lista"><span>🧾</span>Lançamentos</button>
+    <div class="mais"><button id="novo" aria-label="Novo lançamento">+</button></div>
+    <button data-tab="relatorio"><span>📊</span>Relatório</button>
+    <button data-tab="ajustes"><span>⚙️</span>Ajustes</button>
+  </nav>
+</div>
+<div class="fundo" id="fundo"></div>
+<div class="folha" id="folha"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== dados ===== */
+const CATS_SAIDA=[["Alimentação","🍽️"],["Mercado","🛒"],["Moradia","🏠"],["Transporte","🚗"],["Saúde","💊"],["Lazer","🎮"],["Educação","📚"],["Contas","💡"],["Compras","🛍️"],["Assinaturas","📺"],["Dívidas","💳"],["Outros","📦"]];
+const CATS_ENTRADA=[["Salário","💼"],["Extra","💵"],["Vendas","🏷️"],["Investimentos","📈"],["Presente","🎁"],["Reembolso","↩️"],["Outros","💰"]];
+const CORES=["#16a34a","#2563eb","#f59e0b","#dc2626","#8b5cf6","#0891b2","#db2777","#65a30d","#ea580c","#475569","#14b8a6","#a16207"];
+const KEY="minhas-financas-v1";
+let db=load();
+let mesRef=new Date(); mesRef.setDate(1);
+let tab="inicio", filtro="todos", busca="";
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.itens))return d}catch(e){}return {itens:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast("Não foi possível salvar")}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ===== utilitários ===== */
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const mesChave=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+const nomeMes=d=>d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+const icone=(t,c)=>((t==="in"?CATS_ENTRADA:CATS_SAIDA).find(x=>x[0]===c)||["","📦"])[1];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+const $=s=>document.querySelector(s);
+
+function doMes(d=mesRef){const k=mesChave(d);return db.itens.filter(i=>i.data.startsWith(k))}
+function totais(itens){
+  let e=0,s=0,ep=0,sp=0;
+  itens.forEach(i=>{if(i.tipo==="in"){e+=i.valor;if(i.pago)ep+=i.valor}else{s+=i.valor;if(i.pago)sp+=i.valor}});
+  return {e,s,saldo:e-s,real:ep-sp,ep,sp};
+}
+function saldoAnterior(){
+  const lim=mesChave(mesRef);
+  return db.itens.filter(i=>i.data.slice(0,7)<lim&&i.pago).reduce((a,i)=>a+(i.tipo==="in"?i.valor:-i.valor),0);
+}
+
+/* ===== telas ===== */
+function render(){
+  const nm=nomeMes(mesRef);$("#mesTitulo").textContent=nm.charAt(0).toUpperCase()+nm.slice(1);
+  document.querySelectorAll("nav [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  const el=$("#tela");
+  el.innerHTML=({inicio:telaInicio,lista:telaLista,relatorio:telaRelatorio,ajustes:telaAjustes})[tab]();
+  bind();
+}
+
+function linhaItem(i){
+  const cor=i.tipo==="in"?"var(--verde-claro)":"var(--vermelho-claro)";
+  const d=parse(i.data);
+  return `<button class="item" data-id="${i.id}">
+    <div class="ico" style="background:${cor}">${icone(i.tipo,i.categoria)}</div>
+    <div class="t"><b>${esc(i.descricao||i.categoria)}</b><span>${esc(i.categoria)} · ${pad(d.getDate())}/${pad(d.getMonth()+1)}${i.parcela?` · ${i.parcela}`:""}</span></div>
+    <div class="v ${i.tipo==="in"?"pos":"neg"}">${i.tipo==="in"?"+":"−"} ${brl(i.valor)}<small>${i.pago?(i.tipo==="in"?"Recebido":"Pago"):"Pendente"}</small></div>
+  </button>`;
+}
+
+function telaInicio(){
+  const itens=doMes(), t=totais(itens), ant=saldoAnterior();
+  const recentes=[...itens].sort((a,b)=>b.data.localeCompare(a.data)||b.criado-a.criado).slice(0,6);
+  const pend=itens.filter(i=>!i.pago).sort((a,b)=>a.data.localeCompare(b.data));
+  return `
+  <div class="saldo">
+    <small>Saldo do mês</small>
+    <div class="valor ${t.saldo<0?"neg":""}">${brl(t.saldo)}</div>
+    <div class="duo">
+      <div class="chip in"><small>⬆ Entradas</small><b>${brl(t.e)}</b></div>
+      <div class="chip out"><small>⬇ Saídas</small><b>${brl(t.s)}</b></div>
+    </div>
+    <div style="margin-top:12px;font-size:13px;color:var(--muted)">
+      Saldo que já veio de meses anteriores: <b class="${ant<0?"neg":""}" style="color:inherit">${brl(ant)}</b><br>
+      Dinheiro disponível agora: <b style="color:var(--ink)">${brl(ant+t.real)}</b>
+    </div>
+  </div>
+  ${pend.length?`<h2>⏳ Ainda pendentes</h2><div class="lista">${pend.slice(0,5).map(linhaItem).join("")}</div>`:""}
+  <h2>Últimos lançamentos</h2>
+  <div class="lista">${recentes.length?recentes.map(linhaItem).join(""):`<div class="vazio">Nada por aqui ainda.<br>Toque no <b>+</b> para anotar sua primeira entrada ou saída.</div>`}</div>`;
+}
+
+function telaLista(){
+  let itens=doMes();
+  if(filtro==="in")itens=itens.filter(i=>i.tipo==="in");
+  if(filtro==="out")itens=itens.filter(i=>i.tipo==="out");
+  if(filtro==="pend")itens=itens.filter(i=>!i.pago);
+  if(busca){const q=busca.toLowerCase();itens=itens.filter(i=>(i.descricao+" "+i.categoria).toLowerCase().includes(q))}
+  itens.sort((a,b)=>b.data.localeCompare(a.data)||b.criado-a.criado);
+  const grupos={};itens.forEach(i=>(grupos[i.data]=grupos[i.data]||[]).push(i));
+  const F=(k,n)=>`<button data-f="${k}" class="${filtro===k?"on":""}">${n}</button>`;
+  return `
+  <div class="filtros" style="margin-top:68px">${F("todos","Todos")}${F("in","Entradas")}${F("out","Saídas")}${F("pend","Pendentes")}</div>
+  <input class="busca" id="busca" placeholder="🔍 Buscar lançamento" value="${esc(busca)}">
+  ${itens.length?Object.keys(grupos).map(d=>{
+    const dt=parse(d);
+    return `<div class="dia">${dt.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</div><div class="lista">${grupos[d].map(linhaItem).join("")}</div>`}).join("")
+    :`<div class="vazio">Nenhum lançamento encontrado.</div>`}`;
+}
+
+function telaRelatorio(){
+  const itens=doMes(), t=totais(itens);
+  const porCat=tipo=>{
+    const m={};itens.filter(i=>i.tipo===tipo).forEach(i=>m[i.categoria]=(m[i.categoria]||0)+i.valor);
+    const tot=Object.values(m).reduce((a,b)=>a+b,0);
+    return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([c,v],n)=>`
+      <div class="barra"><div class="l"><span>${icone(tipo,c)} ${esc(c)}</span><b>${brl(v)} <span style="color:var(--muted);font-weight:400">· ${Math.round(v/tot*100)}%</span></b></div>
+      <div class="b"><i style="width:${v/tot*100}%;background:${tipo==="in"?"var(--verde)":CORES[n%CORES.length]}"></i></div></div>`).join("")
+      ||`<div class="vazio" style="padding:12px">Sem dados neste mês.</div>`;
+  };
+  return `
+  <div style="height:68px"></div>
+  <div class="card"><b>Últimos 6 meses</b>${graficoMeses()}</div>
+  <h2>Para onde foi o dinheiro</h2><div class="card">${porCat("out")}</div>
+  <h2>De onde veio o dinheiro</h2><div class="card">${porCat("in")}</div>
+  <h2>Resumo de ${nomeMes(mesRef)}</h2>
+  <div class="card" style="line-height:2">
+    Entradas: <b class="pos">${brl(t.e)}</b><br>Saídas: <b class="neg">${brl(t.s)}</b><br>
+    Sobrou: <b class="${t.saldo<0?"neg":"pos"}">${brl(t.saldo)}</b>
+    ${t.e>0?`<br><span style="color:var(--muted);font-size:14px">Você gastou ${Math.round(t.s/t.e*100)}% do que recebeu.</span>`:""}
+  </div>`;
+}
+
+function graficoMeses(){
+  const ms=[];for(let n=5;n>=0;n--){const d=new Date(mesRef.getFullYear(),mesRef.getMonth()-n,1);ms.push(d)}
+  const dados=ms.map(d=>{const t=totais(doMes(d));return {l:d.toLocaleDateString("pt-BR",{month:"short"}).replace(".",""),e:t.e,s:t.s}});
+  const max=Math.max(1,...dados.flatMap(d=>[d.e,d.s]));
+  const W=320,H=150,base=125,bw=16,gap=(W-dados.length*bw*2)/(dados.length+1);
+  let g="";
+  dados.forEach((d,n)=>{
+    const x=gap+n*(bw*2+gap);
+    const he=d.e/max*100, hs=d.s/max*100;
+    g+=`<rect x="${x}" y="${base-he}" width="${bw}" height="${he}" rx="4" fill="#16a34a"/>
+        <rect x="${x+bw+2}" y="${base-hs}" width="${bw}" height="${hs}" rx="4" fill="#dc2626"/>
+        <text x="${x+bw}" y="${base+16}" text-anchor="middle" font-size="11" fill="#6b7280">${d.l}</text>`;
+  });
+  return `<svg class="svgbarras" viewBox="0 0 ${W} ${H}" role="img" aria-label="Entradas e saídas dos últimos 6 meses">${g}</svg>
+  <div class="leg"><span><i style="background:#16a34a"></i>Entradas</span><span><i style="background:#dc2626"></i>Saídas</span></div>`;
+}
+
+function telaAjustes(){
+  return `
+  <div style="height:68px"></div>
+  <div class="lista">
+    <button class="opcao" id="oCsv"><span>📤</span><div>Exportar planilha (CSV)<small>Abre no Excel ou Google Planilhas</small></div></button>
+    <button class="opcao" id="oBackup"><span>💾</span><div>Salvar backup<small>Guarda todos os seus dados em um arquivo</small></div></button>
+    <button class="opcao" id="oRestaurar"><span>📥</span><div>Restaurar backup<small>Recupera os dados de um arquivo salvo</small></div></button>
+    <button class="opcao" id="oLimpar"><span>🗑️</span><div style="color:var(--vermelho)">Apagar todos os dados<small>Não dá para desfazer</small></div></button>
+  </div>
+  <input type="file" id="arq" accept="application/json" hidden>
+  <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:24px">
+    Seus dados ficam guardados só neste aparelho.<br>Faça backup de vez em quando. 🙂<br><br>Minhas Finanças · ${db.itens.length} lançamentos</p>`;
+}
+
+/* ===== eventos ===== */
+function bind(){
+  document.querySelectorAll(".item").forEach(b=>b.onclick=()=>abrirFolha(b.dataset.id));
+  document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;render()});
+  const bs=$("#busca");if(bs)bs.oninput=e=>{busca=e.target.value;const pos=e.target.selectionStart;render();const n=$("#busca");n.focus();n.setSelectionRange(pos,pos)};
+  if(tab==="ajustes"){
+    $("#oCsv").onclick=exportCsv;
+    $("#oBackup").onclick=backup;
+    $("#oRestaurar").onclick=()=>$("#arq").click();
+    $("#arq").onchange=restaurar;
+    $("#oLimpar").onclick=()=>{if(confirm("Apagar TODOS os lançamentos? Isso não pode ser desfeito.")){db={itens:[]};save();render();toast("Dados apagados")}};
+  }
+}
+document.querySelectorAll("nav [data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)});
+$("#prev").onclick=()=>{mesRef=new Date(mesRef.getFullYear(),mesRef.getMonth()-1,1);render()};
+$("#next").onclick=()=>{mesRef=new Date(mesRef.getFullYear(),mesRef.getMonth()+1,1);render()};
+$("#novo").onclick=()=>abrirFolha();
+$("#fundo").onclick=fechar;
+
+/* ===== folha de lançamento ===== */
+let form=null;
+function abrirFolha(id){
+  const ex=id?db.itens.find(i=>i.id===id):null;
+  const hoje=new Date();
+  const dataPadrao=(hoje.getFullYear()===mesRef.getFullYear()&&hoje.getMonth()===mesRef.getMonth())?iso(hoje):iso(mesRef);
+  form=ex?{...ex}:{tipo:"out",valor:"",descricao:"",categoria:"Alimentação",data:dataPadrao,pago:true,meses:1};
+  form.editId=ex?ex.id:null;
+  desenharFolha();
+  $("#fundo").classList.add("on");$("#folha").classList.add("on");
+  if(!ex)setTimeout(()=>$("#fValor")&&$("#fValor").focus(),250);
+}
+function fechar(){$("#fundo").classList.remove("on");$("#folha").classList.remove("on")}
+
+function desenharFolha(){
+  const cats=form.tipo==="in"?CATS_ENTRADA:CATS_SAIDA;
+  if(!cats.find(c=>c[0]===form.categoria))form.categoria=cats[0][0];
+  const edit=!!form.editId;
+  $("#folha").innerHTML=`
+    <h3>${edit?"Editar lançamento":"Novo lançamento"}</h3>
+    <div class="seg">
+      <button class="out ${form.tipo==="out"?"on":""}" data-tp="out">Saída</button>
+      <button class="in ${form.tipo==="in"?"on":""}" data-tp="in">Entrada</button>
+    </div>
+    <label>Valor</label>
+    <input class="campo grande" id="fValor" inputmode="decimal" placeholder="R$ 0,00" value="${typeof form.valor==="number"?String(form.valor).replace(".",","):esc(form.valor)}">
+    <label>Descrição (opcional)</label>
+    <input class="campo" id="fDesc" placeholder="Ex.: Mercado do mês" value="${esc(form.descricao)}" maxlength="60">
+    <label>Categoria</label>
+    <div class="cats">${cats.map(([n,i])=>`<button data-c="${esc(n)}" class="${form.categoria===n?"on":""}"><span>${i}</span>${esc(n)}</button>`).join("")}</div>
+    <label>Data</label>
+    <input class="campo" type="date" id="fData" value="${form.data}">
+    <div class="linha"><div><b>${form.tipo==="in"?"Já recebi":"Já paguei"}</b><div style="font-size:13px;color:var(--muted)">Desligue se ainda vai acontecer</div></div><div class="sw ${form.pago?"on":""}" id="fPago"></div></div>
+    ${edit?"":`<label>Repetir todo mês</label>
+    <select class="campo" id="fMeses">${[1,2,3,4,5,6,9,12,18,24].map(n=>`<option value="${n}" ${form.meses==n?"selected":""}>${n===1?"Não repetir":`Por ${n} meses`}</option>`).join("")}</select>`}
+    <div class="acoes">
+      ${edit?`<button class="btn perigo" id="fDel" style="flex:.6">Excluir</button>`:`<button class="btn sec" id="fCan" style="flex:.6">Cancelar</button>`}
+      <button class="btn" id="fOk">Salvar</button>
+    </div>`;
+  $("#folha").querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{lerForm();form.tipo=b.dataset.tp;desenharFolha()});
+  $("#folha").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{lerForm();form.categoria=b.dataset.c;desenharFolha()});
+  $("#fPago").onclick=()=>{lerForm();form.pago=!form.pago;desenharFolha()};
+  if($("#fCan"))$("#fCan").onclick=fechar;
+  if($("#fDel"))$("#fDel").onclick=()=>{if(confirm("Excluir este lançamento?")){db.itens=db.itens.filter(i=>i.id!==form.editId);save();fechar();render();toast("Lançamento excluído")}};
+  $("#fOk").onclick=salvarForm;
+}
+function lerForm(){
+  form.valor=$("#fValor").value;form.descricao=$("#fDesc").value;form.data=$("#fData").value||form.data;
+  const m=$("#fMeses");if(m)form.meses=Number(m.value);
+}
+function num(s){
+  s=String(s).replace(/[^\d,.-]/g,"");
+  if(s.includes(",")){s=s.replace(/\./g,"").replace(",",".")}
+  const n=parseFloat(s);return isNaN(n)?NaN:Math.round(n*100)/100;
+}
+function salvarForm(){
+  lerForm();
+  const v=num(form.valor);
+  if(!(v>0)){toast("Digite um valor maior que zero");$("#fValor").focus();return}
+  if(!form.data){toast("Escolha a data");return}
+  const base={tipo:form.tipo,valor:v,descricao:form.descricao.trim(),categoria:form.categoria,pago:form.pago};
+  if(form.editId){
+    const it=db.itens.find(i=>i.id===form.editId);Object.assign(it,base,{data:form.data});
+  }else{
+    const n=form.meses||1,d0=parse(form.data),grupo=n>1?uid():null;
+    for(let k=0;k<n;k++){
+      const d=new Date(d0.getFullYear(),d0.getMonth()+k,1);
+      const ult=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+      d.setDate(Math.min(d0.getDate(),ult));
+      db.itens.push({id:uid(),criado:Date.now()+k,...base,data:iso(d),pago:k===0?form.pago:false,grupo,parcela:n>1?`${k+1}/${n}`:""});
+    }
+    const d1=parse(form.data);mesRef=new Date(d1.getFullYear(),d1.getMonth(),1);
+  }
+  save();fechar();render();toast("Salvo! ✓");
+}
+
+/* ===== exportar / backup ===== */
+function baixar(nome,txt,tipo){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function exportCsv(){
+  if(!db.itens.length)return toast("Nada para exportar");
+  const L=[["Data","Tipo","Categoria","Descrição","Valor","Situação"]];
+  [...db.itens].sort((a,b)=>a.data.localeCompare(b.data)).forEach(i=>L.push([i.data.split("-").reverse().join("/"),i.tipo==="in"?"Entrada":"Saída",i.categoria,i.descricao,String(i.valor).replace(".",","),i.pago?"Pago/Recebido":"Pendente"]));
+  const csv="﻿"+L.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(";")).join("\n");
+  baixar("minhas-financas.csv",csv,"text/csv;charset=utf-8");toast("Planilha gerada");
+}
+function backup(){baixar(`backup-financas-${iso(new Date())}.json`,JSON.stringify(db),"application/json");toast("Backup salvo")}
+function restaurar(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);if(!d||!Array.isArray(d.itens))throw 0;
+    if(confirm(`Restaurar ${d.itens.length} lançamentos? Os dados atuais serão substituídos.`)){db=d;save();render();toast("Backup restaurado")}
+  }catch(_){toast("Arquivo inválido")}};
+  r.readAsText(f);e.target.value="";
+}
+
+render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
